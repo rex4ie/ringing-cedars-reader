@@ -55,7 +55,7 @@ export function getBookStats(book: LibraryBook): string {
   return parts.join(' · ') || 'Ready to read';
 }
 
-export function findMeaning(pack: LookupPack | null, word: string, candidates: string[]): { text: string; found: boolean } {
+export function findMeaning(pack: LookupPack | null, candidates: string[]): { text: string; found: boolean } {
   if (!pack) return { text: '', found: false };
   for (const candidate of candidates) {
     const meaning = pack.words[candidate];
@@ -71,7 +71,7 @@ export function resolveLookup(
   sentenceId: number,
   candidates: string[],
 ): LookupResult {
-  const word = findMeaning(pack, originalWord, candidates);
+  const word = findMeaning(pack, candidates);
   const sentenceMeaning = pack?.sentences[sentenceId];
   return {
     word: originalWord,

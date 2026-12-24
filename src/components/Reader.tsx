@@ -15,7 +15,7 @@ import type {
   LookupPack,
   Prefs,
 } from '../lib/types';
-import { countSentences, loadBook, loadLookupPack, resolveLookup } from '../lib/data';
+import { loadBook, loadLookupPack, resolveLookup } from '../lib/data';
 import { loadProgress, saveProgress } from '../lib/storage';
 import {
   formatLookupMessage,
@@ -55,10 +55,6 @@ function chapterKicker(chapter: { kind: 'front' | 'chapter' | 'back' }, number: 
   if (chapter.kind === 'chapter') return `Chapter ${number}`;
   if (chapter.kind === 'back') return 'Afterword';
   return 'Before you begin';
-}
-
-function nextFrame(): Promise<void> {
-  return new Promise((resolve) => window.setTimeout(resolve, 30));
 }
 
 export function Reader({

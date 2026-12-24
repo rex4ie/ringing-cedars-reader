@@ -1,0 +1,113 @@
+{
+  "updatedAt": "2026-12-25",
+  "books": [
+    {
+      "id": "anastasia",
+      "order": 1,
+      "seriesLabel": "Book 1",
+      "title": "Anastasia",
+      "author": "Vladimir Megre",
+      "status": "coming-soon",
+      "blurb": "An entrepreneur's trading trip into the Siberian taiga brings him to a clearing where a young woman named Anastasia lives in harmony with the forest — and changes his life.",
+      "accent": "#2f6b4f",
+      "accentSoft": "#cfe4d6",
+      "cover": "star"
+    },
+    {
+      "id": "ringing-cedars-of-russia",
+      "order": 2,
+      "seriesLabel": "Book 2",
+      "title": "The Ringing Cedars of Russia",
+      "author": "Vladimir Megre",
+      "status": "coming-soon",
+      "blurb": "The story continues as word of Anastasia spreads, drawing readers, seekers and the author himself back toward the taiga and its ringing cedars.",
+      "accent": "#8a4426",
+      "accentSoft": "#f0d3c2",
+      "cover": "ring"
+    },
+    {
+      "id": "space-of-love",
+      "order": 3,
+      "seriesLabel": "Book 3",
+      "title": "The Space of Love",
+      "author": "Vladimir Megre",
+      "status": "coming-soon",
+      "blurb": "Anastasia's vision of a space of love — a plot of land where a family can live in co-creation with Nature — begins to take root.",
+      "accent": "#33438a",
+      "accentSoft": "#d3d8f2",
+      "cover": "orbit"
+    },
+    {
+      "id": "co-creation",
+      "order": 4,
+      "seriesLabel": "Book 4",
+      "title": "Co-Creation",
+      "author": "Vladimir Megre",
+      "status": "coming-soon",
+      "blurb": "The author returns to the Siberian taiga, where Anastasia describes the co-creation of Man and Nature and the forgotten knowledge of our ancestors.",
+      "accent": "#1f6a70",
+      "accentSoft": "#c9e6e8",
+      "cover": "gather"
+    },
+    {
+      "id": "who-are-we",
+      "order": 5,
+      "seriesLabel": "Book 5",
+      "title": "Who Are We?",
+      "author": "Vladimir Megre",
+      "status": "coming-soon",
+      "blurb": "Who are we, and why are we here? Anastasia's answers reach back through time to the first people and the purpose of human life.",
+      "accent": "#5c3a86",
+      "accentSoft": "#e2d5f1",
+      "cover": "horizon"
+    },
+    {
+      "id": "book-of-kin",
+      "order": 6,
+      "seriesLabel": "Book 6",
+      "title": "The Book of Kin",
+      "author": "Vladimir Megre",
+      "status": "coming-soon",
+      "blurb": "The Book of Kin turns to the history of the Ringing Cedars and the lineage that guarded its wisdom through the ages.",
+      "accent": "#5c4326",
+      "accentSoft": "#e6d8c3",
+      "cover": "roots"
+    },
+    {
+      "id": "energy-of-life",
+      "order": 7,
+      "seriesLabel": "Book 7",
+      "title": "The Energy of Life",
+      "author": "Vladimir Megre",
+      "status": "coming-soon",
+      "blurb": "Anastasia speaks of the energy that sustains life — of love, intention and the unseen forces that shape human destiny.",
+      "accent": "#a24a2b",
+      "accentSoft": "#f3d3c4",
+      "cover": "flame"
+    },
+    {
+      "id": "new-civilisation",
+      "order": 8,
+      "seriesLabel": "Book 8, Part 1",
+      "title": "The New Civilisation",
+      "author": "Vladimir Megre",
+      "status": "coming-soon",
+      "blurb": "A vision of the New Civilisation: how a world of self-sufficient family homesteads could renew society and the Earth.",
+      "accent": "#3c5a78",
+      "accentSoft": "#d1deea",
+      "cover": "city"
+    },
+    {
+      "id": "rites-of-love",
+      "order": 9,
+      "seriesLabel": "Book 8, Part 2",
+      "title": "The Rites of Love",
+      "author": "Vladimir Megre",
+      "status": "coming-soon",
+      "blurb": "The Rites of Love explores the sacred union of man and woman and the rites that consecrate marriage and family.",
+      "accent": "#712a45",
+      "accentSoft": "#ecd0db",
+      "cover": "rose"
+    }
+  ]
+}
