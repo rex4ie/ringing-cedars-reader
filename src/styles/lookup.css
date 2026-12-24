@@ -1,0 +1,334 @@
+/* ==========================================================================
+   Lookup popup
+   ========================================================================== */
+
+.lookup-popup {
+  position: fixed;
+  z-index: 90;
+  width: min(400px, calc(100vw - 24px));
+  padding: 17px 18px 15px;
+  border-radius: 18px;
+  background: #fcf9f3;
+  color: #1c2922;
+  box-shadow:
+    0 30px 70px -22px rgba(8, 16, 12, 0.55),
+    0 8px 24px -12px rgba(8, 16, 12, 0.25),
+    inset 0 0 0 1px rgba(28, 41, 34, 0.08);
+  opacity: 0;
+  transform: translateY(4px) scale(0.985);
+  transition:
+    opacity 0.15s ease,
+    transform 0.15s ease;
+}
+
+.lookup-popup.is-ready {
+  opacity: 1;
+  transform: none;
+}
+
+.lookup-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.lookup-word-wrap {
+  min-width: 0;
+}
+
+.lookup-eyebrow {
+  display: block;
+  margin-bottom: 4px;
+  font-family: var(--font-sans);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #918171;
+}
+
+.lookup-eyebrow-fa {
+  margin-top: 10px;
+  margin-bottom: 3px;
+  font-family: var(--font-fa);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: #9a6a50;
+  text-align: right;
+}
+
+.lookup-word-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.lookup-word {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 27px;
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: #17251e;
+  overflow-wrap: anywhere;
+}
+
+.lookup-auto-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 7px;
+  border-radius: 999px;
+  background: #e3f0e2;
+  color: #2c5a3b;
+  font-family: var(--font-sans);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.lookup-close {
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  margin: -4px -6px 0 0;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  color: #7c7467;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
+}
+
+.lookup-close:hover {
+  background: rgba(28, 41, 34, 0.07);
+  color: #1c2922;
+}
+
+.lookup-meaning {
+  padding: 6px 0 2px;
+  font-family: var(--font-fa);
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.95;
+  color: #1f3428;
+  text-align: right;
+}
+
+.lookup-missing {
+  font-size: 13px;
+  font-weight: 400;
+  color: #8b8375;
+}
+
+.lookup-divider {
+  height: 1px;
+  margin: 12px 0;
+  background: rgba(28, 41, 34, 0.1);
+}
+
+.lookup-sentence {
+  margin: 0 0 2px;
+  padding-left: 11px;
+  border-left: 2px solid #e3b277;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: #3d4c43;
+}
+
+.lookup-translation {
+  margin: 3px 0 0;
+  font-family: var(--font-fa);
+  font-size: 14.5px;
+  line-height: 2;
+  color: #22332a;
+  text-align: right;
+}
+
+.lookup-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 9px 11px;
+  border-radius: 11px;
+  background: #fbe9e3;
+  color: #8a3218;
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.lookup-alert svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.lookup-alert p {
+  margin: 0;
+}
+
+.lookup-connect {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #f2efe7;
+  color: #5d655c;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.lookup-connect p {
+  flex: 1;
+  min-width: 180px;
+  margin: 0;
+}
+
+.lookup-connect-error {
+  background: #fbe9e3;
+  color: #8a3218;
+}
+
+.lookup-link-button {
+  flex-shrink: 0;
+  padding: 4px 2px;
+  color: #b34e28;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  white-space: nowrap;
+}
+
+.lookup-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+  padding-top: 13px;
+  border-top: 1px solid rgba(28, 41, 34, 0.08);
+}
+
+.lookup-send {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 15px;
+  border-radius: 11px;
+  background: #1c3027;
+  color: #fbf6eb;
+  font-family: var(--font-sans);
+  font-size: 12.8px;
+  font-weight: 650;
+  white-space: nowrap;
+  transition:
+    background 0.18s ease,
+    transform 0.18s ease,
+    opacity 0.18s ease;
+}
+
+.lookup-send:hover:not(:disabled) {
+  background: #254235;
+}
+
+.lookup-send:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.lookup-send:disabled {
+  opacity: 0.55;
+}
+
+.lookup-send.is-sent {
+  background: #2c6140;
+  opacity: 1;
+}
+
+.lookup-send-hint {
+  flex: 1;
+  min-width: 90px;
+  font-family: var(--font-sans);
+  font-size: 10.5px;
+  line-height: 1.4;
+  text-align: right;
+  color: #8d8375;
+}
+
+/* --------------------------- mobile bottom sheet ------------------------- */
+
+.lookup-popup.is-mobile {
+  left: 10px !important;
+  right: 10px;
+  top: auto !important;
+  bottom: max(10px, env(safe-area-inset-bottom));
+  width: auto;
+  padding: 16px 17px 14px;
+  border-radius: 20px;
+  opacity: 1;
+  transform: none;
+  box-shadow:
+    0 34px 80px -20px rgba(4, 10, 7, 0.7),
+    0 8px 24px -12px rgba(8, 16, 12, 0.3),
+    inset 0 0 0 1px rgba(28, 41, 34, 0.08);
+}
+
+.lookup-popup.is-mobile .lookup-word {
+  font-size: 25px;
+}
+
+.lookup-popup.is-mobile .lookup-meaning {
+  font-size: 17px;
+  line-height: 1.85;
+  padding-top: 4px;
+}
+
+.lookup-popup.is-mobile .lookup-sentence {
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+
+.lookup-popup.is-mobile .lookup-translation {
+  font-size: 14px;
+  line-height: 1.9;
+}
+
+.lookup-popup.is-mobile .lookup-actions {
+  margin-top: 12px;
+  padding-top: 11px;
+}
+
+.lookup-popup.is-mobile .lookup-send {
+  flex: 1;
+  min-width: 170px;
+  height: 42px;
+  font-size: 13px;
+}
+
+.lookup-popup.is-mobile .lookup-send-hint {
+  display: none;
+}
+
+.lookup-popup.is-mobile .lookup-divider {
+  margin: 9px 0;
+}
+
+.lookup-popup.is-mobile .lookup-eyebrow-fa {
+  margin-top: 7px;
+}

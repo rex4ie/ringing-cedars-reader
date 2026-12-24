@@ -1,0 +1,29 @@
+{
+  "name": "cedar-reader",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "An offline-first reader for The Ringing Cedars Series with precomputed Persian word and sentence meanings.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@fontsource-variable/dm-sans": "^5.3.1",
+    "@fontsource-variable/fraunces": "^5.3.2",
+    "@fontsource-variable/vazirmatn": "^5.3.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@tesseract.js-data/eng": "^1.0.0",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "tesseract.js": "^7.0.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.4"
+  }
+}

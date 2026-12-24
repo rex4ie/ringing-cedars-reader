@@ -1,0 +1,47 @@
+{
+  "anastasia": {
+    "order": 1,
+    "title": "Anastasia",
+    "file": "Anastasia (Megre Vladimir) (z-library.sk, 1lib.sk, z-lib.sk).pdf"
+  },
+  "ringing-cedars-of-russia": {
+    "order": 2,
+    "title": "The Ringing Cedars of Russia",
+    "file": "The Ringing Cedars of Russia (Megre Vladimir) (z-library.sk, 1lib.sk, z-lib.sk).pdf"
+  },
+  "space-of-love": {
+    "order": 3,
+    "title": "The Space of Love",
+    "file": "The Space of Love (Megre Vladimir) (z-library.sk, 1lib.sk, z-lib.sk).pdf"
+  },
+  "co-creation": {
+    "order": 4,
+    "title": "Co-Creation",
+    "file": "Co-Creation (Megre Vladimir) (z-library.sk, 1lib.sk, z-lib.sk).pdf"
+  },
+  "who-are-we": {
+    "order": 5,
+    "title": "Who Are We?",
+    "file": "Who Are We (Megre Vladimir) (z-library.sk, 1lib.sk, z-lib.sk).pdf"
+  },
+  "book-of-kin": {
+    "order": 6,
+    "title": "The Book of Kin",
+    "file": "The Book of Kin (Megre Vladimir) (z-library.sk, 1lib.sk, z-lib.sk).pdf"
+  },
+  "energy-of-life": {
+    "order": 7,
+    "title": "The Energy of Life",
+    "file": "The Energy of Life (Megre Vladimir) (z-library.sk, 1lib.sk, z-lib.sk).pdf"
+  },
+  "new-civilisation": {
+    "order": 8,
+    "title": "The New Civilisation",
+    "file": "The New Civilisation (Megre Vladimir) (z-library.sk, 1lib.sk, z-lib.sk).pdf"
+  },
+  "rites-of-love": {
+    "order": 9,
+    "title": "The Rites of Love",
+    "file": "The Rites of Love (Megre Vladimir) (z-library.sk, 1lib.sk, z-lib.sk).pdf"
+  }
+}
