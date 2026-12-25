@@ -7,8 +7,9 @@
 - **Live site**: https://rex4ie.github.io/ringing-cedars-reader/ (GitHub Pages, Actions workflow `.github/workflows/deploy.yml`, auto-deploys on every push to `main`).
 - **Repo**: https://github.com/rex4ie/ringing-cedars-reader (public, account `rex4ie`).
 - The shelf shows all 9 books as **Coming soon**; `public/data/library.json` has the final metadata, blurbs, and cover palette.
-- **OCR via Tesseract.js has been stopped at the user's request.** The user is producing Tesseract `.txt` files themselves and will drop them in `input/<slug>/` (see `input/README.md`).
-- Model-read pilot transcripts (70 pages of Book 1) exist in `tools/cache/text/anastasia/*.md` — high quality, but the subagent free-tier limit was reached, so the full "model reads every page" plan was abandoned. Pilot pages may still be used or replaced by the user's `.txt`.
+- **OCR via Tesseract.js has been stopped at the user's request.** The user supplies `.txt` files in `input/<slug>/` (see `input/README.md`).
+- **Book 1 source chosen (2026-12-25):** user supplied two cleaned transcripts: `Anastasia.txt` (Claude Haiku 5.5, single file with `=== Page N ===` markers; copied to `input/anastasia/anastasia.txt`) and `Anastasia (Megre Vladimir).txt` (GLM 5.3 Flash, no page markers). Claude version is the base — 208 page markers (p2–p209), intact numbered TOC (35 numbered entries vs 21), and 99.15% token agreement with the cached Tesseract OCR vs 96.70% for GLM. GLM kept as cross-check (it fixes a few words Claude misses, e.g. "Vla-DEE-meer").
+- Model-read pilot transcripts (70 pages of Book 1) exist in `tools/cache/text/anastasia/*.md` — superseded by the user's complete `.txt`, kept only for reference.
 - Tesseract OCR caches already produced before stopping (local only, gitignored): Book 1 complete 209/209, Book 2 complete 224/224, Book 3 complete 208/208, Book 4 partial 134/218. Page renders (300 dpi PNG) exist for Books 1–4 in `%TEMP%\opencode\cedar\pages\<slug>\`.
 - Pipeline code for the transcript path is written and tested in `--check` mode: `tools/translate.py`, `tools/build_book.py`, `tools/book_configs.py` (Book 1 chapter map complete). Needs adapting to accept plain Tesseract `.txt` input.
 - No translation has been run yet; translation caches `tools/cache/translate/` only hold the tiny smoke test.
@@ -25,7 +26,7 @@ A static GitHub Pages web app ("Cedar Reader") with the full text of the nine bo
 ## Ground rules
 
 - No translation API or AI runs at runtime. Everything is precomputed at build time and committed.
-- Books are image-only scans. Text source for the build: the user's Tesseract `.txt` files in `input/<slug>/` (one per page, page number in filename).
+- Books are image-only scans. Text source for the build: the user's Tesseract `.txt` files in `input/<slug>/` (one per page, or one file per book with `=== Page N ===` markers — Book 1 is `input/anastasia/anastasia.txt`).
 - Process one book at a time. Unfinished books show **Coming soon** on the shelf.
 - Keep this file current; caches under `tools/cache/` let any run resume where it stopped.
 
@@ -54,7 +55,7 @@ Legend: ⬜ not started · 🔄 in progress · ✅ done (text + Persian data com
 
 | # | Book | Slug | Pages | Input text | Structure | Persian data | In app |
 |---|------|------|-------|-----------|-----------|--------------|--------|
-| 1 | Anastasia | `anastasia` | 209 | 🔄 pilot 70 pages (model) + OCR cache 209/209; waiting for user `.txt` | 🔄 chapter map done | ⬜ | Coming soon |
+| 1 | Anastasia | `anastasia` | 209 | ✅ `input/anastasia/anastasia.txt` (Claude Haiku 5.5, `=== Page N ===` markers p2–209; GLM copy as cross-check) | 🔄 build_book.py adaptation to single-file markers | ⬜ | Coming soon |
 | 2 | The Ringing Cedars of Russia | `ringing-cedars-of-russia` | 224 | ⬜ Tesseract OCR cache 224/224 (local); waiting for user `.txt` | ⬜ | ⬜ | Coming soon |
 | 3 | The Space of Love | `space-of-love` | 208 | ⬜ Tesseract OCR cache 208/208 (local); waiting for user `.txt` | ⬜ | ⬜ | Coming soon |
 | 4 | Co-Creation | `co-creation` | 218 | ⬜ Tesseract OCR cache 134/218 (partial); waiting for user `.txt` | ⬜ | ⬜ | Coming soon |
@@ -74,7 +75,8 @@ Legend: ⬜ not started · 🔄 in progress · ✅ done (text + Persian data com
 - [x] Translation helper (`tools/translate.py`): batch sentence translation with alignment check + per-sentence fallback, word dictionary meanings via `dt=bd`, persistent caches, retry/backoff
 - [x] Transcript builder (`tools/build_book.py`) + Book 1 chapter map (`tools/book_configs.py`); tested on pilot transcripts
 - [x] Model-read pilot (10 pages: prose, headings, poem, footnotes) — high quality; full-scale model reading stopped (free-tier subagent limit) and Tesseract.js OCR stopped at user's request
-- [ ] Accept user's Tesseract `.txt` pages from `input/<slug>/` in the build (plain-text paragraph/heading/footnote handling)
+- [x] Compared user's two Book 1 transcripts — chose `Anastasia.txt` (Claude Haiku 5.5) over GLM version (page markers, intact TOC, closer to Tesseract baseline)
+- [ ] Accept user's `.txt` files from `input/<slug>/` in the build (Book 1: single file with `=== Page N ===` markers, running headers, hard-wrapped lines, footnotes, poems)
 - [ ] Book 1 data generated and verified in app (marked ready, pushed)
 - [ ] Books 2–9 data generated, verified, marked ready
 - [ ] Final QA pass (desktop + mobile, popup dismiss, Telegram settings flow)
@@ -96,7 +98,7 @@ Legend: ⬜ not started · 🔄 in progress · ✅ done (text + Persian data com
 
 ## Where things live
 
-- `input/<slug>/` — **user-supplied Tesseract `.txt` files** (one per page, page number in filename). `input/README.md` explains the convention. Gitignored except the README.
+- `input/<slug>/` — **user-supplied `.txt` files** (per-page files with page number in filename, or a single file with `=== Page N ===` markers). `input/README.md` explains the convention. Gitignored except the README. Book 1: `input/anastasia/anastasia.txt`.
 - `tools/sources.json` — slug → PDF mapping, title, order.
 - `tools/translate.py` — build-time Google Translate client + caches. `python tools/translate.py test` smoke test.
 - `tools/build_book.py` — transcript parser, chapter assembler, word candidates, translation run, data writers.
