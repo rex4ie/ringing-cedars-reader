@@ -6,3 +6,5 @@ declare module '*.css' {
 }
 
 declare module '@fontsource-variable/*';
+
+declare const __BUILD_ID__: string;

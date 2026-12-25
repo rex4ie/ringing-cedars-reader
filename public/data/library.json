@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-25",
+  "updatedAt": "2026-12-26",
   "books": [
     {
       "id": "anastasia",
@@ -23,11 +23,15 @@
       "seriesLabel": "Book 2",
       "title": "The Ringing Cedars of Russia",
       "author": "Vladimir Megre",
-      "status": "coming-soon",
+      "status": "ready",
       "blurb": "The story continues as word of Anastasia spreads, drawing readers, seekers and the author himself back toward the taiga and its ringing cedars.",
       "accent": "#8a4426",
       "accentSoft": "#f0d3c2",
-      "cover": "ring"
+      "cover": "ring",
+      "chapters": 38,
+      "sentences": 5656,
+      "words": 77329,
+      "readMinutes": 387
     },
     {
       "id": "space-of-love",

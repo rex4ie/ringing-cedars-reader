@@ -5,8 +5,16 @@ const BASE = import.meta.env.BASE_URL;
 const bookCache = new Map<string, Promise<BookData>>();
 const packCache = new Map<string, Promise<LookupPack>>();
 
+// A fresh id on every production build busts the browser and GitHub Pages CDN
+// caches for the JSON data files.
+const DATA_VERSION =
+  typeof __BUILD_ID__ !== 'undefined' ? __BUILD_ID__ : String(Date.now());
+
 async function fetchJson<T>(path: string): Promise<T> {
-  const response = await fetch(`${BASE}${path}`, { cache: 'force-cache' });
+  const sep = path.includes('?') ? '&' : '?';
+  const response = await fetch(`${BASE}${path}${sep}v=${encodeURIComponent(DATA_VERSION)}`, {
+    cache: 'no-store',
+  });
   if (!response.ok) {
     throw new Error(`Could not load ${path} (${response.status})`);
   }

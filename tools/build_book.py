@@ -64,6 +64,7 @@ def _strip_inline_markers(t: str) -> str:
     """Remove OCR debris left by superscript footnote markers in body text."""
     t = re.sub(r"([.!?,;:])(?:[*®©™°^~>|+]+|TM)+", r"\1", t)
     t = re.sub(r'(["\u201d\u2019])([*®©™°^~>|+]+)(?=\s|$)', r"\1", t)
+    t = re.sub(r"([.!?])([\"”’])[!*>°®©™^~|]+", r"\1\2", t)
     t = re.sub(r"([,;])(['\u2019\u2018])(?=\s|$)", r"\1", t)
     t = re.sub(r"\.!(?=\s|$|[\"'])", ".", t)
     t = re.sub(r"(?<=\w)_(?=\s)", "", t)
@@ -230,6 +231,21 @@ def merge_page_streams(page_streams: list[tuple[bool, list[dict]]]) -> list[dict
     def try_merge_first(b: dict, cont: bool) -> bool:
         if not out:
             return False
+        # A footnote continuing from the bottom of the previous page often
+        # appears as the first body-looking paragraph of the next page. Only
+        # treat it that way when the body itself had finished its sentence;
+        # if the body was mid-sentence, the page start continues the body.
+        if (
+            out[-1]["type"] == "note"
+            and b["type"] == "p"
+            and not ends_sentence(out[-1]["text"])
+        ):
+            body_k = last_body_index()
+            body_done = body_k < 0 or ends_sentence(out[body_k]["text"])
+            nxt = b["text"].lstrip().lstrip("\"'”’").lstrip()
+            if body_done and ((nxt and nxt[0].islower()) or cont):
+                out[-1]["text"] = join_text(out[-1]["text"], b["text"])
+                return True
         if b["type"] == "note" and out[-1]["type"] == "note":
             if not ends_sentence(out[-1]["text"]):
                 out[-1]["text"] = join_text(out[-1]["text"], b["text"])
@@ -257,6 +273,20 @@ def merge_page_streams(page_streams: list[tuple[bool, list[dict]]]) -> list[dict
         return False
 
     for cont, blocks in page_streams:
+        blocks = list(blocks)
+        # A footnote left unfinished at the bottom of the previous page can
+        # resume at the very bottom of this page (after this page's body).
+        if (
+            out
+            and out[-1]["type"] == "note"
+            and not ends_sentence(out[-1]["text"])
+            and len(blocks) >= 2
+            and blocks[-1]["type"] == "p"
+        ):
+            tail = blocks[-1]["text"].lstrip()
+            if tail and tail[0].islower():
+                out[-1]["text"] = join_text(out[-1]["text"], blocks[-1]["text"])
+                blocks = blocks[:-1]
         first = 0
         if blocks and try_merge_first(blocks[0], cont):
             first = 1
@@ -280,15 +310,10 @@ def merge_page_streams(page_streams: list[tuple[bool, list[dict]]]) -> list[dict
                     out[-1]["text"] = join_text(prev, b["text"])
                     continue
             if b["type"] == "note":
-                # A footnote split across a page break (or mistakenly split by
-                # a blank line) resumes in a later note block.
-                k = None
-                for j in range(len(out) - 1, -1, -1):
-                    if out[j]["type"] == "note":
-                        k = j
-                        break
-                if k is not None and not ends_sentence(out[k]["text"]):
-                    out[k]["text"] = join_text(out[k]["text"], b["text"])
+                # A footnote split by a stray blank line resumes as the next
+                # block; never merge past intervening body paragraphs.
+                if out and out[-1]["type"] == "note" and not ends_sentence(out[-1]["text"]):
+                    out[-1]["text"] = join_text(out[-1]["text"], b["text"])
                     continue
             out.append(b)
     return out
@@ -460,6 +485,10 @@ def _looks_note_block(lines: list[str], in_notes: bool = False) -> bool:
         return True
     if re.match(r'^\d{2,3}[-–]\d{1,2}\s', first):
         return True
+    if re.match(r'^["“]\s+\S', first):
+        # OCR footnote marks sometimes transcribe as a quote followed by a
+        # space before the note text (body quotations never have that space).
+        return True
     if first.startswith(("PS.", "P.S.", "EF.", "E.F.")):
         return True
     joined = " ".join(ln.strip() for ln in lines if ln.strip())
@@ -545,31 +574,63 @@ def _clean_block_text(lines: list[str]) -> str:
 
 
 _VERSE_TITLE_RE = re.compile(r"^(\d{1,2})[.,]?\s+[A-Z][A-Z0-9'’\"()\-—,.:!?& ]{2,}$")
+_VERSE_CAPS_TITLE_RE = re.compile(r"^[A-Z][A-Z0-9'’\"()\-—,.:!?& ]{4,}$")
 
 
 def _verse_heading_line(line: str) -> str | None:
-    s = clean_inline(line)
+    s = clean_inline(line).replace("’", "'").replace("‘", "'")
     if not s or len(s) > 110:
         return None
     m = _VERSE_TITLE_RE.match(s)
     if m:
         return f"{m.group(1)}. {s[m.end(1):].lstrip(' .,')}"
+    # Unnumbered ALL-CAPS poem titles (Book 2 "Readers' poetry").
+    if (
+        _VERSE_CAPS_TITLE_RE.match(s)
+        and " " in s
+        and sum(c.isalpha() for c in s) >= 6
+        and s != s.lower()
+        and s == s.upper()
+    ):
+        return re.sub(r"'{2,}", "'", s).strip()
     return None
 
 
-def _clean_verse_lines(lines: list[str]) -> list[str]:
+def _clean_verse_lines(lines: list[str], join_wrapped: bool = True) -> list[str]:
     out: list[str] = []
     for ln in lines:
         s = clean_inline(ln)
         if not s:
             continue
-        if out:
-            prev = out[-1]
-            if s[0].islower() and prev and prev[-1] not in ".!?;:\"”’'—":
-                out[-1] = prev + " " + s
-                continue
+        if len(s) <= 6 and " " not in s and re.search(r"[)\]@#]", s):
+            continue  # OCR ornaments such as "iGo)"
+        if (
+            join_wrapped
+            and out
+            and s[0].islower()
+            and out[-1]
+            and out[-1][-1] not in ".!?;:\"”’'—"
+        ):
+            out[-1] = out[-1] + " " + s
+            continue
         out.append(s)
     return out
+
+
+def _looks_prose_lines(lines: list[str]) -> bool:
+    """Long, hard-wrapped blocks on a verse page are editorial prose."""
+    body_lines = [ln.strip() for ln in lines if ln.strip()]
+    if not body_lines:
+        return False
+    joined = " ".join(body_lines)
+    low = body_lines[0].lower()
+    if len(joined) >= 100 and joined.count(" ") / len(body_lines) >= 6 and low.startswith(
+        ("editor's note", "editor’s note", "publisher's note", "translator's note", "the publishing team")
+    ):
+        return True
+    if len(joined) < 150:
+        return False
+    return len(joined) / len(body_lines) >= 45
 
 
 def parse_haiku_page(
@@ -578,6 +639,7 @@ def parse_haiku_page(
     is_chapter_start: bool,
     verse_page: bool,
     expected_headings: list[str] | None = None,
+    verse_join: bool = True,
 ) -> list[dict]:
     raw = raw.replace("\r\n", "\n").replace("\r", "\n")
     lines = [ln.rstrip() for ln in raw.split("\n")]
@@ -650,8 +712,8 @@ def parse_haiku_page(
     def classify_segment(seg: list[str]) -> None:
         if not seg:
             return
-        if verse_page:
-            vlines = _clean_verse_lines(seg)
+        if verse_page and not _looks_prose_lines(seg):
+            vlines = _clean_verse_lines(seg, verse_join)
             if vlines:
                 if out and out[-1]["type"] == "verse":
                     out[-1]["lines"].extend(vlines)
@@ -661,6 +723,10 @@ def parse_haiku_page(
             flush_para(seg)
 
     for blk in body_blocks:
+        if len(blk) == 1:
+            junk = blk[0].strip()
+            if len(junk) >= 2 and (junk.upper() == junk or not junk.isalpha()) and _is_ornament(junk):
+                continue
         seg: list[str] = []
         j = 0
         while j < len(blk):
@@ -809,6 +875,7 @@ def assemble(slug: str, verbose: bool = True) -> tuple[dict, list[list[int]]]:
                     is_chapter_start=(page == start),
                     verse_page=(page in verse_pages),
                     expected_headings=headings_by_page.get(page),
+                    verse_join=cfg.get("verse_join", True),
                 )
                 if blocks:
                     streams.append((False, blocks))

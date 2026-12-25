@@ -66,7 +66,9 @@ BOOKS = {
     'ringing-cedars-of-russia': {
         'order': 2,
         'first_page': 6,
-        'last_page': 224,
+        'last_page': 223,
+        'verse_pages': list(range(220, 224)),
+        'verse_join': False,
         'chapters': [
             ('Epigraph', 'front', 6),
             ("Translator's Preface", 'front', 7),
