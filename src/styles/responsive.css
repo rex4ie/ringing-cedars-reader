@@ -18,18 +18,10 @@
     margin: 6px auto 0;
   }
 
-  .features {
-    grid-template-columns: 1fr;
-  }
-
-  .feature {
-    padding: 18px 20px;
-  }
-
   .library-head {
     flex-direction: column;
     align-items: flex-start;
-    gap: 14px;
+    gap: 8px;
   }
 
   .library-note {
@@ -149,10 +141,6 @@
 
   .hero-lookup-word strong {
     font-size: 24px;
-  }
-
-  .features {
-    padding: 0 20px 20px;
   }
 
   .library {
@@ -422,11 +410,6 @@
     justify-content: center;
   }
 
-  .hero-proof {
-    gap: 8px 16px;
-    font-size: 12px;
-  }
-
   .hero-stage {
     height: 450px;
   }
@@ -476,14 +459,6 @@
   .hero-lookup-translation {
     font-size: 12px;
     line-height: 1.85;
-  }
-
-  .hero-lookup-auto {
-    display: none;
-  }
-
-  .feature {
-    padding: 16px;
   }
 
   .shelf-cover-wrap,

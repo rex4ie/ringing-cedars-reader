@@ -1,15 +1,7 @@
 import type { BookProgress, LibraryBook, LibraryData } from '../lib/types';
 import { getBookStats } from '../lib/data';
 import { BookCover } from './BookCover';
-import {
-  BookOpenIcon,
-  FeatherIcon,
-  GearIcon,
-  LogoMark,
-  SendIcon,
-  ShieldIcon,
-  SparkleIcon,
-} from './Icons';
+import { BookOpenIcon, GearIcon, LogoMark, SendIcon } from './Icons';
 
 interface HomeProps {
   library: LibraryData | null;
@@ -56,22 +48,20 @@ function BookCard({
       <div className="shelf-meta">
         <div className="shelf-meta-top">
           <span className="shelf-number">{String(book.order).padStart(2, '0')}</span>
-          <span className={`shelf-status ${ready ? 'is-ready' : ''}`}>{ready ? (percent > 0 ? `Continue · ${percent}%` : 'Ready to read') : 'Coming soon'}</span>
+          {ready && (
+            <span className="shelf-status is-ready">{percent > 0 ? `Continue · ${percent}%` : 'Ready'}</span>
+          )}
         </div>
         <h3 className="shelf-title">{book.title}</h3>
         <p className="shelf-blurb">{book.blurb}</p>
-        <div className="shelf-foot">
-          <span className="shelf-stats">{ready ? getBookStats(book) : 'Translating & typesetting'}</span>
-          {ready ? (
+        {ready && (
+          <div className="shelf-foot">
+            <span className="shelf-stats">{getBookStats(book)}</span>
             <button type="button" className="shelf-open" onClick={() => onOpen(book.id)}>
               {percent > 0 ? 'Continue' : 'Read'} <span aria-hidden>→</span>
             </button>
-          ) : (
-            <span className="shelf-locked" aria-hidden>
-              Soon
-            </span>
-          )}
-        </div>
+          </div>
+        )}
       </div>
     </article>
   );
@@ -97,7 +87,6 @@ export function Home({ library, error, onRetry, progress, onOpenBook, onOpenSett
           </span>
           <span className="brand-text">
             <strong>Cedar Reader</strong>
-            <small>The Ringing Cedars Series</small>
           </span>
         </a>
         <nav className="home-nav-actions" aria-label="Main">
@@ -116,18 +105,14 @@ export function Home({ library, error, onRetry, progress, onOpenBook, onOpenSett
           <div className="hero-copy">
             <p className="eyebrow">
               <span className="eyebrow-dot" />
-              Nine books · One quiet reader
+              Nine books
             </p>
             <h1>
               Read the forest.
               <br />
               <em>Understand every word.</em>
             </h1>
-            <p className="hero-lede">
-              Vladimir Megre’s <strong>Ringing Cedars Series</strong>, typeset as a calm, distraction-free web reader.
-              Highlight any word to see its Persian meaning and the meaning of the sentence it lives in —
-              pre-translated, with no AI or translation API running behind the page.
-            </p>
+            <p className="hero-lede">Vladimir Megre’s Ringing Cedars Series, with Persian for every word you select.</p>
             <div className="hero-actions">
               {firstReady ? (
                 <button type="button" className="button-primary hero-cta" onClick={() => onOpenBook(firstReady.id)}>
@@ -144,17 +129,6 @@ export function Home({ library, error, onRetry, progress, onOpenBook, onOpenSett
                 Browse the library
                 <span aria-hidden>↓</span>
               </a>
-            </div>
-            <div className="hero-proof">
-              <span>
-                <ShieldIcon size={16} /> No runtime AI
-              </span>
-              <span>
-                <SparkleIcon size={16} /> Instant Persian lookups
-              </span>
-              <span>
-                <SendIcon size={15} /> Telegram sync
-              </span>
             </div>
           </div>
 
@@ -178,10 +152,6 @@ export function Home({ library, error, onRetry, progress, onOpenBook, onOpenSett
             </div>
 
             <div className="hero-lookup">
-              <div className="hero-lookup-head">
-                <span className="hero-lookup-tag">Highlighted word</span>
-                <span className="hero-lookup-dot" />
-              </div>
               <div className="hero-lookup-word">
                 <strong>ringing</strong>
                 <span lang="fa" dir="rtl">
@@ -197,56 +167,19 @@ export function Home({ library, error, onRetry, progress, onOpenBook, onOpenSett
                 <span className="hero-lookup-send">
                   <SendIcon size={13} /> Send to my Telegram
                 </span>
-                <span className="hero-lookup-auto">Auto-send on</span>
               </div>
-            </div>
-          </div>
-        </section>
-
-        <section className="features" aria-label="How Cedar Reader works">
-          <div className="feature">
-            <span className="feature-icon">
-              <ShieldIcon size={20} />
-            </span>
-            <div>
-              <h2>Nothing is generated while you read</h2>
-              <p>Word meanings and sentence translations are prepared ahead of time and shipped as plain data with the books.</p>
-            </div>
-          </div>
-          <div className="feature">
-            <span className="feature-icon">
-              <FeatherIcon size={20} />
-            </span>
-            <div>
-              <h2>English on the page, Persian in the margin</h2>
-              <p>Select any word. A small popup shows its Persian meaning alongside a Persian translation of the whole sentence.</p>
-            </div>
-          </div>
-          <div className="feature">
-            <span className="feature-icon">
-              <SendIcon size={20} />
-            </span>
-            <div>
-              <h2>Keep the words you love</h2>
-              <p>Tap “Send to my Telegram” to save a lookup to your own chat, or turn on auto-send in Settings to save every highlight hands-free.</p>
             </div>
           </div>
         </section>
 
         <section className="library" id="library">
           <div className="library-head">
-            <div>
-              <p className="eyebrow">
-                <span className="eyebrow-dot" />
-                The bookshelf
+            <h2>The Library</h2>
+            {library && (
+              <p className="library-note">
+                {readyCount} of {books.length} ready
               </p>
-              <h2>The Library</h2>
-            </div>
-            <p className="library-note">
-              {library
-                ? `${readyCount} of ${books.length} books ready. Each new book appears here as soon as its pages are scanned, translated and checked.`
-                : 'Gathering the books…'}
-            </p>
+            )}
           </div>
 
           {error && (
@@ -279,16 +212,6 @@ export function Home({ library, error, onRetry, progress, onOpenBook, onOpenSett
             </div>
           )}
         </section>
-
-        <section className="home-closing">
-          <div className="closing-card">
-            <LogoMark size={34} />
-            <p>
-              “The book you are holding in your hands is not just a book. It is a way of life.”
-            </p>
-            <span>— from the series</span>
-          </div>
-        </section>
       </main>
 
       <footer className="home-footer">
@@ -296,16 +219,8 @@ export function Home({ library, error, onRetry, progress, onOpenBook, onOpenSett
           <LogoMark size={20} />
           <span>Cedar Reader</span>
         </div>
-        <p>
-          A quiet reading room for The Ringing Cedars Series. Works offline once loaded · Persian lookups are
-          precomputed · The only network call is to Telegram when you ask it to send something.
-        </p>
-        {library?.updatedAt && <span className="footer-updated">Library updated {library.updatedAt}</span>}
+        {library?.updatedAt && <span className="footer-updated">Updated {library.updatedAt}</span>}
       </footer>
-
-      <a className="skip-link" href="#library">
-        Skip to library
-      </a>
     </div>
   );
 }
