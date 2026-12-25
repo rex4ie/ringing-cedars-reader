@@ -203,7 +203,18 @@ def translate_sentences(sentences: Iterable[str], batch_size: int = 30, workers:
     if not missing:
         return cache
 
-    batches = [missing[i:i + batch_size] for i in range(0, len(missing), batch_size)]
+    batches: list[list[str]] = []
+    current: list[str] = []
+    current_len = 0
+    for s in missing:
+        if current and (len(current) >= batch_size or current_len + len(s) > 3600):
+            batches.append(current)
+            current = []
+            current_len = 0
+        current.append(s)
+        current_len += len(s) + 1
+    if current:
+        batches.append(current)
     done = 0
     lock = threading.Lock()
 
@@ -222,8 +233,10 @@ def translate_sentences(sentences: Iterable[str], batch_size: int = 30, workers:
                         break
                     except Exception as exc:
                         if attempt == 2:
-                            raise TranslateError(f"Could not translate sentence {s[:70]!r}: {exc}") from exc
-                        time.sleep(1.5 * (attempt + 1))
+                            log(f"[translate]   WARN keeping original for {s[:70]!r}: {exc}")
+                            results[s] = s
+                        else:
+                            time.sleep(1.5 * (attempt + 1))
         else:
             for s, t in zip(batch, out):
                 results[s] = t
