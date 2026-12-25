@@ -55,6 +55,21 @@ export interface LookupPack {
   words: Record<string, string>;
 }
 
+export interface AudioChapter {
+  post: number;
+  durationMs: number;
+  sentences: [number, number][];
+}
+
+export interface AudioPack {
+  bookId: string;
+  voice: string;
+  rate?: string;
+  channel: string;
+  worker: string;
+  chapters: Record<string, AudioChapter>;
+}
+
 export interface TelegramLink {
   token: string;
   botUsername: string | null;

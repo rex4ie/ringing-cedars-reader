@@ -10,12 +10,14 @@ import {
 } from 'react';
 import type {
   AppSettings,
+  AudioPack,
   BookData,
   LibraryBook,
   LookupPack,
   Prefs,
 } from '../lib/types';
-import { loadBook, loadLookupPack, resolveLookup } from '../lib/data';
+import { loadAudioPack, loadBook, loadLookupPack, resolveLookup } from '../lib/data';
+import { useListen } from '../lib/listen';
 import { loadProgress, saveProgress } from '../lib/storage';
 import {
   formatLookupMessage,
@@ -24,6 +26,7 @@ import {
   telegramNeedsReconnect,
 } from '../lib/telegram';
 import { clamp, normalizeWord, wordCandidates } from '../lib/text';
+import { ListenBar } from './ListenBar';
 import { LookupPopup, type ActivePopup } from './LookupPopup';
 import {
   ArrowLeftIcon,
@@ -31,8 +34,11 @@ import {
   ChevronRightIcon,
   CloseIcon,
   GearIcon,
+  HeadphonesIcon,
   LogoMark,
   MenuIcon,
+  PauseIcon,
+  PlayIcon,
   SparkleIcon,
 } from './Icons';
 
@@ -68,6 +74,7 @@ export function Reader({
 }: ReaderProps) {
   const [book, setBook] = useState<BookData | null>(null);
   const [pack, setPack] = useState<LookupPack | null>(null);
+  const [audioPack, setAudioPack] = useState<AudioPack | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
   const [chapterIndex, setChapterIndex] = useState(0);
@@ -103,15 +110,20 @@ export function Reader({
     let cancelled = false;
     setBook(null);
     setPack(null);
+    setAudioPack(null);
     setLoadError(null);
     setPopup(null);
     setTocOpen(false);
 
     (async () => {
       try {
-        const [loadedBook, loadedPack] = await Promise.all([
+        const [loadedBook, loadedPack, loadedAudio] = await Promise.all([
           loadBook(bookMeta.id),
           loadLookupPack(bookMeta.id),
+          loadAudioPack(bookMeta.id).catch((error: unknown) => {
+            console.warn('[cedar] Could not load narration metadata', error);
+            return null;
+          }),
         ]);
         if (cancelled) return;
         const saved = loadProgress(bookMeta.id);
@@ -119,6 +131,7 @@ export function Reader({
         restoreRatioRef.current = saved && ci === saved.chapterIndex ? saved.scrollRatio : 0;
         setBook(loadedBook);
         setPack(loadedPack);
+        setAudioPack(loadedAudio);
         setChapterIndex(ci);
         setScrollRatio(saved && ci === saved.chapterIndex ? saved.scrollRatio : 0);
       } catch (error) {
@@ -260,6 +273,26 @@ export function Reader({
     },
     [persistProgress],
   );
+
+  /* ------------------------------- listen -------------------------------- */
+
+  const listen = useListen({
+    pack: audioPack,
+    chapters,
+    chapterIndex,
+    startSids,
+    goToChapter,
+    mainRef,
+  });
+
+  useEffect(() => {
+    const root = chapterRef.current;
+    if (!root) return;
+    root.querySelectorAll('.s.is-narrating').forEach((node) => node.classList.remove('is-narrating'));
+    if (listen.activeSid == null) return;
+    const node = root.querySelector(`[data-sid="${listen.activeSid}"]`);
+    if (node) node.classList.add('is-narrating');
+  }, [listen.activeSid, currentChapter?.id]);
 
   useEffect(() => {
     if (settingsOpen) closePopup();
@@ -704,6 +737,46 @@ export function Reader({
 
           <div className="topbar-right">
             <span className="topbar-progress-label">{percent}%</span>
+            {audioPack && (
+              <button
+                type="button"
+                className={`topbar-listen ${listen.open ? 'is-active' : ''}`}
+                onClick={() => {
+                  if (!listen.chapterHasAudio) return;
+                  if (listen.open) listen.togglePlay();
+                  else listen.start();
+                }}
+                disabled={!listen.chapterHasAudio}
+                aria-pressed={listen.open}
+                aria-label={
+                  listen.open
+                    ? listen.playing
+                      ? 'Pause narration'
+                      : 'Play narration'
+                    : 'Listen to this chapter'
+                }
+                title={
+                  listen.chapterHasAudio
+                    ? listen.open
+                      ? listen.playing
+                        ? 'Pause narration'
+                        : 'Play narration'
+                      : 'Listen to this chapter'
+                    : 'Narration for this chapter is not ready yet'
+                }
+              >
+                {listen.open ? (
+                  listen.playing ? (
+                    <PauseIcon size={15} />
+                  ) : (
+                    <PlayIcon size={15} />
+                  )
+                ) : (
+                  <HeadphonesIcon size={16} />
+                )}
+                <span>{listen.open ? (listen.playing ? 'Pause' : 'Play') : 'Listen'}</span>
+              </button>
+            )}
             <button
               type="button"
               className="icon-button"
@@ -718,6 +791,10 @@ export function Reader({
             <span style={{ width: `${percent}%` }} />
           </div>
         </header>
+
+        {listen.open && currentChapter && (
+          <ListenBar listen={listen} title={currentChapter.title} />
+        )}
 
         <main
           className="reader-main"

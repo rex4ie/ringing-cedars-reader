@@ -82,6 +82,33 @@ export function ChevronRightIcon(props: IconProps) {
   );
 }
 
+export function HeadphonesIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M4 14.2v-2.4a8 8 0 0 1 16 0v2.4" />
+      <rect x="3.1" y="13.4" width="4.3" height="6.6" rx="1.7" />
+      <rect x="16.6" y="13.4" width="4.3" height="6.6" rx="1.7" />
+    </svg>
+  );
+}
+
+export function PlayIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M8.2 5.4v13.2L19 12 8.2 5.4Z" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
+export function PauseIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <rect x="6.6" y="4.8" width="3.7" height="14.4" rx="1.2" fill="currentColor" stroke="none" />
+      <rect x="13.7" y="4.8" width="3.7" height="14.4" rx="1.2" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
 export function MenuIcon(props: IconProps) {
   return (
     <svg {...base(props)}>

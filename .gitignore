@@ -1,6 +1,7 @@
 node_modules/
 dist/
 tools/cache/
+tools/audio_cache/
 __pycache__/
 *.pyc
 *.log

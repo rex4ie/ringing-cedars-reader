@@ -275,6 +275,17 @@
     display: none;
   }
 
+  .topbar-listen {
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    margin-right: 0;
+  }
+
+  .topbar-listen span {
+    display: none;
+  }
+
   .reader-topbar {
     height: 56px;
     padding: 0 10px;
@@ -534,5 +545,58 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* ------------------------------ listen: mobile ----------------------------- */
+
+@media (max-width: 760px) {
+  .listen-bar {
+    padding: 9px 12px 10px;
+  }
+
+  .listen-row {
+    flex-wrap: wrap;
+    gap: 8px 10px;
+  }
+
+  .listen-play {
+    width: 38px;
+    height: 38px;
+  }
+
+  .listen-main {
+    flex: 1 1 calc(100% - 48px);
+  }
+
+  .listen-actions {
+    width: 100%;
+    gap: 6px;
+  }
+
+  .listen-skip {
+    flex: 1 1 0;
+    height: 32px;
+  }
+
+  .listen-speed {
+    flex: 0 0 56px;
+    height: 32px;
+  }
+
+  .listen-follow {
+    flex: 0 0 auto;
+    height: 32px;
+    padding: 0 12px;
+  }
+
+  .listen-close {
+    width: 32px;
+    height: 32px;
+    margin-left: auto;
+  }
+
+  .listen-error {
+    margin-left: 0;
   }
 }

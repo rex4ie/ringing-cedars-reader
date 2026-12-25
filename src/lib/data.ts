@@ -1,9 +1,10 @@
-import type { BookData, LibraryBook, LookupPack, LookupResult } from './types';
+import type { AudioPack, BookData, LibraryBook, LookupPack, LookupResult } from './types';
 
 const BASE = import.meta.env.BASE_URL;
 
 const bookCache = new Map<string, Promise<BookData>>();
 const packCache = new Map<string, Promise<LookupPack>>();
+const audioCache = new Map<string, Promise<AudioPack | null>>();
 
 // A fresh id on every production build busts the browser and GitHub Pages CDN
 // caches for the JSON data files.
@@ -41,6 +42,25 @@ export function loadLookupPack(id: string): Promise<LookupPack> {
     promise = fetchJson<LookupPack>(`data/lookups/${id}.json`);
     packCache.set(id, promise);
     promise.catch(() => packCache.delete(id));
+  }
+  return promise;
+}
+
+export function loadAudioPack(id: string): Promise<AudioPack | null> {
+  let promise = audioCache.get(id);
+  if (!promise) {
+    promise = (async () => {
+      const response = await fetch(`${BASE}data/audio/${id}.json?v=${encodeURIComponent(DATA_VERSION)}`, {
+        cache: 'no-store',
+      });
+      if (response.status === 404) return null;
+      if (!response.ok) {
+        throw new Error(`Could not load data/audio/${id}.json (${response.status})`);
+      }
+      return (await response.json()) as AudioPack;
+    })();
+    audioCache.set(id, promise);
+    promise.catch(() => audioCache.delete(id));
   }
   return promise;
 }

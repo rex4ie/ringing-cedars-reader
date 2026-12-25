@@ -2,7 +2,7 @@
 
 > Working notes for the build. Updated after every milestone so the work can be resumed safely after any interruption.
 
-## Current state (2026-12-25)
+## Current state (2026-12-26)
 
 - **Live site**: https://rex4ie.github.io/ringing-cedars-reader/ (GitHub Pages, Actions workflow `.github/workflows/deploy.yml`, auto-deploys on every push to `main`).
 - **Repo**: https://github.com/rex4ie/ringing-cedars-reader (public, account `rex4ie`).
@@ -11,6 +11,8 @@
 - **Book 1 (Anastasia) is finished and deployed:** parsed (36 chapters, 4913 sentences, 111 footnotes, poems + subheadings), translated to Persian, written to `public/data/books/anastasia.json` and `public/data/lookups/anastasia.json` (10,393 word meanings), marked `ready` in `library.json`.
 - **Book 2 (The Ringing Cedars of Russia) is finished and deployed:** parsed (38 chapters, 5656 sentences, 88+ footnotes, Readers' poetry pp. 220–223 as verse), translated to Persian, written to `public/data/books/ringing-cedars-of-russia.json` and `public/data/lookups/ringing-cedars-of-russia.json` (10,744 word meanings), marked `ready` in `library.json`.
 - **Cache busting (2026-12-26):** `src/lib/data.ts` fetches all data JSON with `cache: 'no-store'` plus a per-build `?v=__BUILD_ID__` query (injected in `vite.config.ts`), so a new deploy is picked up without stale "Coming soon" data on phones. `index.html` also sends no-cache meta directives.
+- **Listen (text-to-speech audiobook) player (2026-12-26):** Books 1–2 have complete narration packs in `public/data/audio/<slug>.json`. Voice `en-US-AndrewNeural` at `rate=-10%` (user can change playback speed in the player: 0.8–1.5×, persisted in `cedar.listen.speed`), Opus 32 kbps mono Ogg, generated chapter-by-chapter by `tools/audio_book.py` and uploaded as voice notes to the public Telegram channel `@faagssdgsdaabliessdfsd` (post `message_id` = audio id). The browser streams each chapter through the Cloudflare Worker `https://audio.rez4ie-vocab.workers.dev/audio?channel=…&post=…` (Range + CORS supported; Worker source lives outside this repo). The reader has a Listen button in the top bar, a fixed player bar (play/pause, seek, ±15 s, speed, follow-scroll toggle, close), karaoke-style sentence highlighting and auto-advance to the next chapter with audio. Books without a pack simply have no Listen button.
+- **TTS reliability note:** `edge-tts` 7.4.2's default legacy host (`speech.platform.bing.com`) closed ~80% of connections before audio; `configure_edge_endpoint()` in `tools/audio_book.py` switches it to `api.msedgeservices.com/tts/cognitiveservices/websocket/v1` with `Sec-MS-GEC-Version: 2-155.0.4283.45` (the newer endpoint used by Edge 155 / text-to-speech.online), which works reliably. The website text-to-speech.online itself was not used (10 free generations/day per IP), nor is any TTS run at runtime — audio is pre-generated and committed/streamed as static files. Transient Microsoft 429 rate limits are retried automatically per chunk; every generated chapter reports 100% word match.
 - **Book structure:** `tools/book_configs.py` regenerated for all 9 books from embedded PDF bookmarks by `tools/gen_book_configs.py` (chapter starts + real subheadings in `headings`). Book 1 has `verse_pages=range(179,189)` for its poems; other books' verse pages still need configuring.
 - Tesseract OCR caches from earlier work remain local only (gitignored).
 - Pipeline works for all 9 transcripts in `--check` mode; only Book 1 has been translated so far. Translation caches `tools/cache/translate/` now include all Book 1 sentences and words.
@@ -79,7 +81,9 @@ Legend: ⬜ not started · 🔄 in progress · ✅ done (text + Persian data com
 - [x] Compared user's two Book 1 transcripts — chose `Anastasia.txt` (Claude Haiku 5.5) over GLM version (page markers, intact TOC, closer to Tesseract baseline)
 - [x] Accept user's `.txt` files from `input/<slug>/` in the build (all 9 books supplied with `=== Page N ===` markers)
 - [x] Book 1 data generated and verified in app (marked ready, pushed)
-- [ ] Books 2–9 data generated, verified, marked ready
+- [x] Book 2 data generated and verified in app (marked ready, pushed)
+- [x] Listen (TTS audiobook) player + complete audio packs for Books 1–2 (Andrew −10%, Telegram voice notes via Worker)
+- [ ] Books 3–9 data generated, verified, marked ready
 - [ ] Final QA pass (desktop + mobile, popup dismiss, Telegram settings flow)
 
 ## Design decisions / notes
@@ -110,9 +114,10 @@ Legend: ⬜ not started · 🔄 in progress · ✅ done (text + Persian data com
 - `tools/cache/ocr/<slug>/page-XXXX.json` — Tesseract.js OCR results (local only, gitignored).
 - `tools/cache/text/<slug>/page-XXXX.md` — page transcripts (local only, gitignored; Book 1 pilot: 70 pages).
 - `tools/cache/translate/` — persistent translation/dictionary caches. **Ignored by git.**
-- `public/data/` — committed release data: `library.json`, `books/<slug>.json`, `lookups/<slug>.json`.
-- `src/lib/` — types, storage (`cedar.v1.*` keys), telegram client, text utils, data loaders.
-- `src/components/` — Home, Reader, LookupPopup, SettingsModal, BookCover, Icons.
+- `public/data/` — committed release data: `library.json`, `books/<slug>.json`, `lookups/<slug>.json`, `audio/<slug>.json`.
+- `tools/audio_book.py` — narration pipeline (chunked Edge TTS → ffmpeg Opus → Telegram voice note → `public/data/audio/<slug>.json`). Caches live in `tools/audio_cache/<slug>/` (chunk MP3s, per-chapter state JSON, Opus files; **ignored by git**). Run: `python -u tools/audio_book.py <slug> --workers 2 --gap 0.5`; resumable; needs `ffmpeg`/`ffprobe`, `edge-tts`, `requests`, and the bot token at `~/.telegram_bot.json` or `$TELEGRAM_BOT_TOKEN` (bot must be admin in the public channel).
+- `src/lib/` — types, storage (`cedar.v1.*` keys), telegram client, text utils, data loaders, `listen.ts` (audio player controller).
+- `src/components/` — Home, Reader, LookupPopup, SettingsModal, BookCover, Icons, `ListenBar`.
 - `src/styles/` — base, home, reader, lookup, settings, responsive (imported by `src/styles.css`).
 - `.github/workflows/deploy.yml` — build + deploy to GitHub Pages on push to `main`.
 
@@ -123,3 +128,4 @@ Legend: ⬜ not started · 🔄 in progress · ✅ done (text + Persian data com
 3. `python tools/build_book.py <slug> --check` then `--dump` to review structure.
 4. `python tools/build_book.py <slug>` — skips cached translations in `tools/cache/translate/`.
 5. Update the status table here, commit and push (`git push` triggers Pages deploy).
+6. If a book already has Persian data and needs narration: `python -u tools/audio_book.py <slug> --workers 2 --gap 0.5`, then delete failed/missing chapters by rerunning the same command (successful chapters and chunks are cached and skipped).
