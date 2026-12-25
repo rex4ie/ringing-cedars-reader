@@ -11,11 +11,12 @@
 - **Book 1 (Anastasia) is finished and deployed:** parsed (36 chapters, 4913 sentences, 111 footnotes, poems + subheadings), translated to Persian, written to `public/data/books/anastasia.json` and `public/data/lookups/anastasia.json` (10,393 word meanings), marked `ready` in `library.json`.
 - **Book 2 (The Ringing Cedars of Russia) is finished and deployed:** parsed (38 chapters, 5656 sentences, 88+ footnotes, Readers' poetry pp. 220–223 as verse), translated to Persian, written to `public/data/books/ringing-cedars-of-russia.json` and `public/data/lookups/ringing-cedars-of-russia.json` (10,744 word meanings), marked `ready` in `library.json`.
 - **Cache busting (2026-12-26):** `src/lib/data.ts` fetches all data JSON with `cache: 'no-store'` plus a per-build `?v=__BUILD_ID__` query (injected in `vite.config.ts`), so a new deploy is picked up without stale "Coming soon" data on phones. `index.html` also sends no-cache meta directives.
-- **Listen (text-to-speech audiobook) player (2026-12-26):** Books 1–2 have complete narration packs in `public/data/audio/<slug>.json`. Voice `en-US-AndrewNeural` at `rate=-10%` (user can change playback speed in the player: 0.8–1.5×, persisted in `cedar.listen.speed`), Opus 32 kbps mono Ogg, generated chapter-by-chapter by `tools/audio_book.py` and uploaded as voice notes to the public Telegram channel `@faagssdgsdaabliessdfsd` (post `message_id` = audio id). The browser streams each chapter through the Cloudflare Worker `https://audio.rez4ie-vocab.workers.dev/audio?channel=…&post=…` (Range + CORS supported; Worker source lives outside this repo). The reader has a Listen button in the top bar, a fixed player bar (play/pause, seek, ±15 s, speed, follow-scroll toggle, close), karaoke-style sentence highlighting and auto-advance to the next chapter with audio. Books without a pack simply have no Listen button.
+- **Listen (text-to-speech audiobook) player (2026-12-26, live & verified):** Books 1–2 have complete narration packs in `public/data/audio/<slug>.json` — Anastasia 36/36 chapters, 7 h 15 min (posts 73–143, 4913 sentence cues); The Ringing Cedars of Russia 38/38 chapters, 7 h 32 min (posts 74–146, 5656 cues); 0 failed chapters, 100% word match. Voice `en-US-AndrewNeural` at `rate=-10%` (user can change playback speed in the player: 0.8–1.5×, persisted in `cedar.listen.speed`), Opus 32 kbps mono Ogg, generated chapter-by-chapter by `tools/audio_book.py` and uploaded as voice notes to the public Telegram channel `@faagssdgsdaabliessdfsd` (post `message_id` = audio id). The browser streams each chapter through the Cloudflare Worker `https://audio.rez4ie-vocab.workers.dev/audio?channel=…&post=…` (Range + CORS supported; Worker source lives outside this repo). The reader has a Listen button in the top bar, a fixed player bar (play/pause, seek, ±15 s, speed, follow-scroll toggle, close), karaoke-style sentence highlighting and auto-advance to the next chapter with audio. Books without a pack simply have no Listen button.
+- **Narration paused at user's request (2026-12-26):** Books 3–9 have no narration yet; user said "enough for now". Also deferred: structuring and Persian-translating Books 3–9 (their `input/<slug>/<slug>.txt` transcripts are already in place).
 - **TTS reliability note:** `edge-tts` 7.4.2's default legacy host (`speech.platform.bing.com`) closed ~80% of connections before audio; `configure_edge_endpoint()` in `tools/audio_book.py` switches it to `api.msedgeservices.com/tts/cognitiveservices/websocket/v1` with `Sec-MS-GEC-Version: 2-155.0.4283.45` (the newer endpoint used by Edge 155 / text-to-speech.online), which works reliably. The website text-to-speech.online itself was not used (10 free generations/day per IP), nor is any TTS run at runtime — audio is pre-generated and committed/streamed as static files. Transient Microsoft 429 rate limits are retried automatically per chunk; every generated chapter reports 100% word match.
-- **Book structure:** `tools/book_configs.py` regenerated for all 9 books from embedded PDF bookmarks by `tools/gen_book_configs.py` (chapter starts + real subheadings in `headings`). Book 1 has `verse_pages=range(179,189)` for its poems; other books' verse pages still need configuring.
+- **Book structure:** `tools/book_configs.py` regenerated for all 9 books from embedded PDF bookmarks by `tools/gen_book_configs.py` (chapter starts + real subheadings in `headings`). Verse pages configured: Book 1 `range(179, 189)`, Book 2 `range(220, 224)`; other books' verse pages still need configuring.
 - Tesseract OCR caches from earlier work remain local only (gitignored).
-- Pipeline works for all 9 transcripts in `--check` mode; only Book 1 has been translated so far. Translation caches `tools/cache/translate/` now include all Book 1 sentences and words.
+- Pipeline works for all 9 transcripts in `--check` mode; Books 1–2 are fully translated and have audio packs. Books 3–9 are not yet structured or translated. Translation caches `tools/cache/translate/` cover Books 1–2 sentences and words.
 
 ## What this is
 
@@ -48,6 +49,14 @@ python tools/build_book.py <slug>           # translate + write public/data/{boo
 # 3. Type-check and build the site, then commit + push (Pages deploys automatically)
 npm.cmd run build
 git add -A; git commit -m "Make <Title> ready"; git push
+
+# 4. Optional narration (Listen feature) for a book that already has Persian data.
+#    Needs ffmpeg/ffprobe, edge-tts, requests, and the bot token in ~/.telegram_bot.json
+#    (or $TELEGRAM_BOT_TOKEN); the bot must be an admin of @faagssdgsdaabliessdfsd.
+#    Resumable: finished chunks/chapters are cached in tools/audio_cache/<slug>/.
+$env:PYTHONIOENCODING='utf-8'
+python -u tools/audio_book.py <slug> --workers 2 --gap 0.5
+#    Writes public/data/audio/<slug>.json; rerun the same command to retry anything missing.
 ```
 
 Old Tesseract.js path (stopped, kept for reference/fallback): `python tools/ocr_book.py <slug> --workers 4` → `tools/cache/ocr/<slug>/page-XXXX.json`. `tools/layout.py`, `tools/debug_layout.py`, `tools/scan_outliers.py`, `tools/inspect_ocr.py` are analysis helpers for those JSON caches.
@@ -68,6 +77,8 @@ Legend: ⬜ not started · 🔄 in progress · ✅ done (text + Persian data com
 | 8 | The New Civilisation | `new-civilisation` | 190 | ✅ `input/new-civilisation/new-civilisation.txt` | ⬜ 18 subheadings configured | ⬜ | Coming soon |
 | 9 | The Rites of Love | `rites-of-love` | 226 | ✅ `input/rites-of-love/rites-of-love.txt` | ⬜ 16 subheadings configured | ⬜ | Coming soon |
 
+Narration (Listen) packs exist for Books 1–2 only (`public/data/audio/<slug>.json`, generated & deployed 2026-12-26, commit `3a9b6a2`). Book 2 is ✅ done in the app. Books 3–9: structure, Persian data and narration all pending.
+
 ## Milestones
 
 - [x] Inspect PDFs (all image-only scans), confirm series order and page counts
@@ -82,8 +93,9 @@ Legend: ⬜ not started · 🔄 in progress · ✅ done (text + Persian data com
 - [x] Accept user's `.txt` files from `input/<slug>/` in the build (all 9 books supplied with `=== Page N ===` markers)
 - [x] Book 1 data generated and verified in app (marked ready, pushed)
 - [x] Book 2 data generated and verified in app (marked ready, pushed)
-- [x] Listen (TTS audiobook) player + complete audio packs for Books 1–2 (Andrew −10%, Telegram voice notes via Worker)
-- [ ] Books 3–9 data generated, verified, marked ready
+- [x] Listen (TTS audiobook) player + complete audio packs for Books 1–2 (Andrew −10%, Telegram voice notes via Worker) — deployed & live-verified
+- [ ] Books 3–9 data generated, verified, marked ready (paused 2026-12-26 at user's request)
+- [ ] Books 3–9 narration packs (optional; same `tools/audio_book.py` pipeline)
 - [ ] Final QA pass (desktop + mobile, popup dismiss, Telegram settings flow)
 
 ## Design decisions / notes
@@ -128,4 +140,13 @@ Legend: ⬜ not started · 🔄 in progress · ✅ done (text + Persian data com
 3. `python tools/build_book.py <slug> --check` then `--dump` to review structure.
 4. `python tools/build_book.py <slug>` — skips cached translations in `tools/cache/translate/`.
 5. Update the status table here, commit and push (`git push` triggers Pages deploy).
-6. If a book already has Persian data and needs narration: `python -u tools/audio_book.py <slug> --workers 2 --gap 0.5`, then delete failed/missing chapters by rerunning the same command (successful chapters and chunks are cached and skipped).
+6. If a book already has Persian data and needs narration: `python -u tools/audio_book.py <slug> --workers 2 --gap 0.5`; successful chunks/chapters are cached and skipped, so rerunning the same command fills in any failed or missing chapters.
+
+## Next session (when the user returns)
+
+Current instruction (2026-12-26): **"nah. enough for now. update the progress and we'll continue later."** Nothing is running in the background; the working tree is clean and everything is pushed (`main` = commit adding the Listen feature).
+
+Open items, in likely order:
+1. **Books 3–9 data**: run `python tools/build_book.py <slug> --check` / `--dump` for `space-of-love`, `co-creation`, `who-are-we`, `book-of-kin`, `energy-of-life`, `new-civilisation`, `rites-of-love`, then `python tools/build_book.py <slug>` to translate and mark ready. Needs `verse_pages` configured in `tools/book_configs.py` for any poetry (Books 1–2 already have it; other books still need it when relevant).
+2. **Books 3–9 narration (optional)**: after each has Persian data, run `python -u tools/audio_book.py <slug> --workers 2 --gap 0.5` (same voice/settings; Telegram post ids continue from 147; channel has no hard limit concerns observed). ~20–30 min per book.
+3. **Final QA pass** (desktop + mobile, lookup popup dismiss, Telegram settings flow) when the user is ready to wrap up.
