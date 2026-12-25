@@ -7,11 +7,15 @@
       "seriesLabel": "Book 1",
       "title": "Anastasia",
       "author": "Vladimir Megre",
-      "status": "coming-soon",
+      "status": "ready",
       "blurb": "An entrepreneur's trading trip into the Siberian taiga brings him to a clearing where a young woman named Anastasia lives in harmony with the forest — and changes his life.",
       "accent": "#2f6b4f",
       "accentSoft": "#cfe4d6",
-      "cover": "star"
+      "cover": "star",
+      "chapters": 36,
+      "sentences": 4913,
+      "words": 73960,
+      "readMinutes": 370
     },
     {
       "id": "ringing-cedars-of-russia",

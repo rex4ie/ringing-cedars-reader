@@ -25,6 +25,7 @@ SENTENCES_FILE = CACHE_DIR / "sentences.json"
 WORDS_FILE = CACHE_DIR / "words.json"
 
 SINGLE_URL = "https://translate.googleapis.com/translate_a/single"
+T_URL = "https://translate.googleapis.com/translate_a/t"
 HEADERS = {
     "User-Agent": (
         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
@@ -141,6 +142,31 @@ def _post(params: dict, q: str, timeout: float = 30.0, attempts: int = 6) -> obj
     raise TranslateError(f"request failed after {attempts} attempts: {last_exc}")
 
 
+def _post_t(q: str, timeout: float = 30.0, attempts: int = 6) -> list[str]:
+    """Translate one or more newline-separated segments via the lighter `t` endpoint."""
+    sess = _session()
+    params = {"client": "dict-chrome-ex", "sl": "en", "tl": "fa"}
+    last_exc: Exception | None = None
+    for attempt in range(attempts):
+        try:
+            r = sess.post(T_URL, params=params, data={"q": q}, timeout=timeout)
+            if r.status_code == 200:
+                data = r.json()
+                if isinstance(data, list) and len(data) == 1 and isinstance(data[0], str):
+                    return data[0].split("\n")
+                if isinstance(data, list) and data and all(isinstance(x, str) for x in data):
+                    return data
+                raise TranslateError(f"Bad response format: {str(data)[:120]}")
+            if r.status_code in (429, 500, 502, 503, 504):
+                time.sleep(min(20.0, 0.9 * (2 ** min(attempt, 4)) + random.random()))
+                continue
+            raise TranslateError(f"HTTP {r.status_code}: {r.text[:160]}")
+        except (requests.RequestException, ValueError) as exc:
+            last_exc = exc
+            time.sleep(min(8.0, 0.7 * (attempt + 1)))
+    raise TranslateError(f"request failed after {attempts} attempts: {last_exc}")
+
+
 # --------------------------------------------------------------------------- #
 # Sentences
 # --------------------------------------------------------------------------- #
@@ -150,34 +176,18 @@ def _clean_translation(text: str) -> str:
 
 
 def _translate_one_sentence(sentence: str) -> str:
-    data = _post({"client": "gtx", "sl": "en", "tl": "fa", "dt": "t"}, sentence)
-    try:
-        segments = data[0]
-        out = " ".join((seg[0] or "").strip() for seg in segments if seg and seg[0])
-        out = _clean_translation(out)
-        if not out:
-            raise TranslateError("empty translation")
-        return out
-    except Exception as exc:  # noqa: BLE001
-        raise TranslateError(f"Bad response for sentence: {sentence[:60]!r}: {exc}") from exc
+    parts = _post_t(sentence)
+    out = _clean_translation(" ".join(p.strip() for p in parts if p.strip()))
+    if not out:
+        raise TranslateError("empty translation")
+    return out
 
 
 def _translate_sentence_batch(batch: list[str]) -> list[str] | None:
     """Translate newline separated sentences. Returns None when alignment is unsafe."""
-    q = "\n".join(batch)
-    data = _post({"client": "gtx", "sl": "en", "tl": "fa", "dt": "t"}, q)
-    try:
-        segs = data[0]
-    except Exception:
+    if any("\n" in s for s in batch):
         return None
-    if not isinstance(segs, list):
-        return None
-    # Google returns one segment per input line (each ending with \n except last).
-    texts = [seg[0] or "" for seg in segs if seg]
-    if len(texts) != len(batch):
-        return None
-    joined = "".join(texts)
-    parts = joined.split("\n")
+    parts = _post_t("\n".join(batch))
     if len(parts) != len(batch):
         return None
     out = [_clean_translation(p) for p in parts]
@@ -285,9 +295,8 @@ def _meaning_from_dict_groups(groups: list) -> str:
 
 def _meaning_from_plain(word: str) -> str:
     try:
-        data = _post({"client": "gtx", "sl": "en", "tl": "fa", "dt": "t"}, word)
-        text = "".join(seg[0] or "" for seg in (data[0] or []) if seg)
-        text = _clean_translation(text)
+        parts = _post_t(word)
+        text = _clean_translation(" ".join(p.strip() for p in parts if p.strip()))
         if not text or text.lower().strip(" .") == word.lower():
             return ""
         return text
@@ -296,21 +305,15 @@ def _meaning_from_plain(word: str) -> str:
 
 
 def fetch_word_meaning(word: str) -> str:
-    data = _post({"client": "gtx", "sl": "en", "tl": "fa", "dt": "bd"}, word)
-    meaning = ""
-    try:
-        groups = data[1]
-        if groups:
-            meaning = _meaning_from_dict_groups(groups)
-    except Exception:
-        meaning = ""
-    if not meaning:
-        meaning = _meaning_from_plain(word)
-    return meaning
+    return _meaning_from_plain(word)
 
 
 def translate_words(words: Iterable[str], workers: int = 8, log=print) -> dict[str, str]:
-    """Ensure every word has a cached Persian meaning. Returns the cache."""
+    """Ensure every word has a cached Persian meaning. Returns the cache.
+
+    Words are translated in newline-separated batches for speed; anything the
+    batch endpoint cannot align falls back to the per-word dictionary lookup.
+    """
     global _dirty_words
     cache = _w_cache()
     wanted = sorted({w for w in words if w})
@@ -319,32 +322,58 @@ def translate_words(words: Iterable[str], workers: int = 8, log=print) -> dict[s
     if not missing:
         return cache
 
+    batch_size = 40
+    batches = [missing[i : i + batch_size] for i in range(0, len(missing), batch_size)]
     done = 0
     errors = 0
+    lock = threading.Lock()
 
-    def run_word(w: str) -> tuple[str, str]:
-        return w, fetch_word_meaning(w)
+    def lookup_dict(w: str) -> str:
+        for attempt in range(3):
+            try:
+                return fetch_word_meaning(w)
+            except Exception:
+                time.sleep(0.8 * (attempt + 1))
+        return ""
+
+    def run_batch(batch: list[str]) -> dict[str, str]:
+        results: dict[str, str] = {}
+        try:
+            out = _translate_sentence_batch(batch)
+        except Exception:
+            out = None
+        if out is None:
+            for w in batch:
+                results[w] = lookup_dict(w)
+            return results
+        for w, t in zip(batch, out):
+            t = t.strip()
+            if not t or t.lower().strip(" .") == w.lower():
+                t = lookup_dict(w)
+            results[w] = t
+        return results
 
     with ThreadPoolExecutor(max_workers=workers) as pool:
-        futures = {pool.submit(run_word, w): w for w in missing}
+        futures = [pool.submit(run_batch, b) for b in batches]
         for fut in as_completed(futures):
-            w = futures[fut]
             try:
-                _, meaning = fut.result()
+                res = fut.result()
             except Exception as exc:  # noqa: BLE001
                 errors += 1
                 if errors <= 5:
-                    log(f"[translate]   word {w!r} failed: {exc}")
+                    log(f"[translate]   word batch failed: {exc}")
                 continue
             with _cache_lock:
-                cache[w] = meaning
-                _dirty_words += 1
-            done += 1
-            if done % 25 < 1:
-                flush()
-                log(f"[translate]   {done}/{len(missing)} words")
+                for w, meaning in res.items():
+                    cache[w] = meaning
+                    _dirty_words += 1
+            with lock:
+                done += len(res)
+                if done % 200 < len(res) or done == len(missing):
+                    flush()
+                    log(f"[translate]   {done}/{len(missing)} words")
     flush(force=True)
-    log(f"[translate] words done: {done}/{len(missing)} ok, {errors} errors")
+    log(f"[translate] words done: {done}/{len(missing)} ok, {errors} batch errors")
     return cache
 
 

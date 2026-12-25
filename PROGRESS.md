@@ -6,13 +6,12 @@
 
 - **Live site**: https://rex4ie.github.io/ringing-cedars-reader/ (GitHub Pages, Actions workflow `.github/workflows/deploy.yml`, auto-deploys on every push to `main`).
 - **Repo**: https://github.com/rex4ie/ringing-cedars-reader (public, account `rex4ie`).
-- The shelf shows all 9 books as **Coming soon**; `public/data/library.json` has the final metadata, blurbs, and cover palette.
-- **OCR via Tesseract.js has been stopped at the user's request.** The user supplies `.txt` files in `input/<slug>/` (see `input/README.md`).
-- **Book 1 source chosen (2026-12-25):** user supplied two cleaned transcripts: `Anastasia.txt` (Claude Haiku 5.5, single file with `=== Page N ===` markers; copied to `input/anastasia/anastasia.txt`) and `Anastasia (Megre Vladimir).txt` (GLM 5.3 Flash, no page markers). Claude version is the base — 208 page markers (p2–p209), intact numbered TOC (35 numbered entries vs 21), and 99.15% token agreement with the cached Tesseract OCR vs 96.70% for GLM. GLM kept as cross-check (it fixes a few words Claude misses, e.g. "Vla-DEE-meer").
-- Model-read pilot transcripts (70 pages of Book 1) exist in `tools/cache/text/anastasia/*.md` — superseded by the user's complete `.txt`, kept only for reference.
-- Tesseract OCR caches already produced before stopping (local only, gitignored): Book 1 complete 209/209, Book 2 complete 224/224, Book 3 complete 208/208, Book 4 partial 134/218. Page renders (300 dpi PNG) exist for Books 1–4 in `%TEMP%\opencode\cedar\pages\<slug>\`.
-- Pipeline code for the transcript path is written and tested in `--check` mode: `tools/translate.py`, `tools/build_book.py`, `tools/book_configs.py` (Book 1 chapter map complete). Needs adapting to accept plain Tesseract `.txt` input.
-- No translation has been run yet; translation caches `tools/cache/translate/` only hold the tiny smoke test.
+- The shelf shows Book 1 **ready**; books 2–9 remain **Coming soon**. `public/data/library.json` has the metadata, blurbs, and cover palette.
+- **OCR via Tesseract.js has been stopped at the user's request.** The user supplies `.txt` files in `input/<slug>/` (see `input/README.md`). All 9 books now have complete `=== Page N ===` transcripts in place (Claude Haiku format); Book 1 is `input/anastasia/anastasia.txt`.
+- **Book 1 (Anastasia) is finished and deployed:** parsed (36 chapters, 4913 sentences, 111 footnotes, poems + subheadings), translated to Persian, written to `public/data/books/anastasia.json` and `public/data/lookups/anastasia.json` (10,393 word meanings), marked `ready` in `library.json`.
+- **Book structure:** `tools/book_configs.py` regenerated for all 9 books from embedded PDF bookmarks by `tools/gen_book_configs.py` (chapter starts + real subheadings in `headings`). Book 1 has `verse_pages=range(179,189)` for its poems; other books' verse pages still need configuring.
+- Tesseract OCR caches from earlier work remain local only (gitignored).
+- Pipeline works for all 9 transcripts in `--check` mode; only Book 1 has been translated so far. Translation caches `tools/cache/translate/` now include all Book 1 sentences and words.
 
 ## What this is
 
@@ -55,15 +54,15 @@ Legend: ⬜ not started · 🔄 in progress · ✅ done (text + Persian data com
 
 | # | Book | Slug | Pages | Input text | Structure | Persian data | In app |
 |---|------|------|-------|-----------|-----------|--------------|--------|
-| 1 | Anastasia | `anastasia` | 209 | ✅ `input/anastasia/anastasia.txt` (Claude Haiku 5.5, `=== Page N ===` markers p2–209; GLM copy as cross-check) | 🔄 build_book.py adaptation to single-file markers | ⬜ | Coming soon |
-| 2 | The Ringing Cedars of Russia | `ringing-cedars-of-russia` | 224 | ⬜ Tesseract OCR cache 224/224 (local); waiting for user `.txt` | ⬜ | ⬜ | Coming soon |
-| 3 | The Space of Love | `space-of-love` | 208 | ⬜ Tesseract OCR cache 208/208 (local); waiting for user `.txt` | ⬜ | ⬜ | Coming soon |
-| 4 | Co-Creation | `co-creation` | 218 | ⬜ Tesseract OCR cache 134/218 (partial); waiting for user `.txt` | ⬜ | ⬜ | Coming soon |
-| 5 | Who Are We? | `who-are-we` | 223 | ⬜ waiting for user `.txt` | ⬜ | ⬜ | Coming soon |
-| 6 | The Book of Kin | `book-of-kin` | 220 | ⬜ waiting for user `.txt` | ⬜ | ⬜ | Coming soon |
-| 7 | The Energy of Life | `energy-of-life` | 219 | ⬜ waiting for user `.txt` | ⬜ | ⬜ | Coming soon |
-| 8 | The New Civilisation | `new-civilisation` | 190 | ⬜ waiting for user `.txt` | ⬜ | ⬜ | Coming soon |
-| 9 | The Rites of Love | `rites-of-love` | 226 | ⬜ waiting for user `.txt` | ⬜ | ⬜ | Coming soon |
+| 1 | Anastasia | `anastasia` | 209 | ✅ `input/anastasia/anastasia.txt` (Claude Haiku, `=== Page N ===` markers p2–209) | ✅ 36 chapters, headings, notes, poems | ✅ 4913 sentences, 10,393 word meanings | ✅ ready |
+| 2 | The Ringing Cedars of Russia | `ringing-cedars-of-russia` | 224 | ✅ `input/ringing-cedars-of-russia/ringing-cedars-of-russia.txt` | ⬜ verse pages/config review | ⬜ | Coming soon |
+| 3 | The Space of Love | `space-of-love` | 208 | ✅ `input/space-of-love/space-of-love.txt` | ⬜ | ⬜ | Coming soon |
+| 4 | Co-Creation | `co-creation` | 218 | ✅ `input/co-creation/co-creation.txt` | ⬜ | ⬜ | Coming soon |
+| 5 | Who Are We? | `who-are-we` | 223 | ✅ `input/who-are-we/who-are-we.txt` | ⬜ | ⬜ | Coming soon |
+| 6 | The Book of Kin | `book-of-kin` | 220 | ✅ `input/book-of-kin/book-of-kin.txt` | ⬜ 24 subheadings configured | ⬜ | Coming soon |
+| 7 | The Energy of Life | `energy-of-life` | 219 | ✅ `input/energy-of-life/energy-of-life.txt` | ⬜ | ⬜ | Coming soon |
+| 8 | The New Civilisation | `new-civilisation` | 190 | ✅ `input/new-civilisation/new-civilisation.txt` | ⬜ 18 subheadings configured | ⬜ | Coming soon |
+| 9 | The Rites of Love | `rites-of-love` | 226 | ✅ `input/rites-of-love/rites-of-love.txt` | ⬜ 16 subheadings configured | ⬜ | Coming soon |
 
 ## Milestones
 
@@ -76,8 +75,8 @@ Legend: ⬜ not started · 🔄 in progress · ✅ done (text + Persian data com
 - [x] Transcript builder (`tools/build_book.py`) + Book 1 chapter map (`tools/book_configs.py`); tested on pilot transcripts
 - [x] Model-read pilot (10 pages: prose, headings, poem, footnotes) — high quality; full-scale model reading stopped (free-tier subagent limit) and Tesseract.js OCR stopped at user's request
 - [x] Compared user's two Book 1 transcripts — chose `Anastasia.txt` (Claude Haiku 5.5) over GLM version (page markers, intact TOC, closer to Tesseract baseline)
-- [ ] Accept user's `.txt` files from `input/<slug>/` in the build (Book 1: single file with `=== Page N ===` markers, running headers, hard-wrapped lines, footnotes, poems)
-- [ ] Book 1 data generated and verified in app (marked ready, pushed)
+- [x] Accept user's `.txt` files from `input/<slug>/` in the build (all 9 books supplied with `=== Page N ===` markers)
+- [x] Book 1 data generated and verified in app (marked ready, pushed)
 - [ ] Books 2–9 data generated, verified, marked ready
 - [ ] Final QA pass (desktop + mobile, popup dismiss, Telegram settings flow)
 
@@ -88,7 +87,7 @@ Legend: ⬜ not started · 🔄 in progress · ✅ done (text + Persian data com
   - `public/data/books/<slug>.json`: `{ id, order, seriesLabel, title, author, translator?, chapters: [{ id, title, kind: 'front'|'chapter'|'back', blocks: [{ t: 'h', text } | { t: 'p'|'note'|'quote'|'center', s: string[] } | { t: 'verse', s: string[] (one item per printed line) } | { t:'sep' }] }] }`. Every string in `s` is one highlighted span with a sequential `data-sid` across the whole book (Reader assigns them from `startSids`).
   - `public/data/lookups/<slug>.json`: `{ id, sentences: string[] (Persian, aligned with every s item in order), words: Record<normalizedWord, PersianMeaning> }`.
   - Word keys: lowercase tokens matched by `[A-Za-z]+(?:['-][A-Za-z]+)*` after normalising curly apostrophes, plus all candidate keys from `wordCandidates` in `src/lib/text.ts` (ported in `build_book.py`) — mirrors the browser lookup.
-- **Translation**: build-time Google Translate free endpoint (`translate.googleapis.com/translate_a/single`, `client=gtx`, `sl=en`, `tl=fa`), batched newline-joined sentences (≤30 sentences and ≤3600 chars per request) with alignment checks and per-sentence fallback; word meanings via `dt=bd&dt=t` (dictionary groups → `اسم: ...؛ فعل: ...`) with fallback to plain translation. Everything cached under `tools/cache/translate/` (hashed sentences `sentences.json`, words `words.json`) so reruns only fetch what's missing.
+- **Translation**: build-time Google Translate free endpoint (`translate.googleapis.com/translate_a/t`, `client=dict-chrome-ex`, `sl=en`, `tl=fa`), batched newline-joined sentences (≤30 sentences and ≤3600 chars per request) and newline-joined words (40 per request) with alignment checks and per-item fallback. (The older `translate_a/single` endpoint is rate-limited; `translate_a/t` is much faster.) Everything cached under `tools/cache/translate/` (hashed sentences `sentences.json`, words `words.json`) so reruns only fetch what's missing.
 - **Telegram**: browser-only bot linking flow as in the Folio PDF reader — paste BotFather token → `getMe` → long-poll `getUpdates` until the user sends `/start` → chat id stored in `localStorage` (`cedar.v1.settings`). Lookups are sent straight to `api.telegram.org`. Auto-send is a Settings toggle.
 - **Book 1 chapter map** (`tools/book_configs.py`): Epigraph p6; Translator's Preface p7; chapters 1–31 start at pages 12, 27, 32, 35, 40, 41, 44, 51, 57, 68, 71, 82, 84, 88, 90, 95, 100, 107, 110, 113, 117, 121, 125, 127, 134, 137, 147, 156, 165, 168, 189; back matter: Dreams coming true (Afterword) p192, Series at a glance p199, Readers' reviews p202; last page 209. Skips (not in reader): cover p1, title p2, contents p3–4, series list p5. Chapter 11 contains subheadings (`The seed as physician`, …); Chapter 30 (pp168–188) contains poems ("1. Anastasia's Ray", "2. Anastasia", "3. The kind wizard-girl", "4. Anastasia's Love", "5. To Anastasia") and footnotes.
 - **Transcript format** (pilot, `tools/TRANSCRIBE.md`): plain markdown per page — blank-line paragraphs, `## ` subheadings, `> ` verse lines with blank line per stanza, `[note] ` / `[note+] ` footnotes, `<!--cont-->` at top when the page continues the previous page's paragraph/stanza/footnote. `build_book.py` also auto-merges a page-start paragraph with the previous page when the previous paragraph did not end a sentence.
