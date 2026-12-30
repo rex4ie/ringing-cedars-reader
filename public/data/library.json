@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-26",
+  "updatedAt": "2026-12-31",
   "books": [
     {
       "id": "anastasia",
@@ -39,11 +39,15 @@
       "seriesLabel": "Book 3",
       "title": "The Space of Love",
       "author": "Vladimir Megre",
-      "status": "coming-soon",
+      "status": "ready",
       "blurb": "Anastasia's vision of a space of love — a plot of land where a family can live in co-creation with Nature — begins to take root.",
       "accent": "#33438a",
       "accentSoft": "#d3d8f2",
-      "cover": "orbit"
+      "cover": "orbit",
+      "chapters": 28,
+      "sentences": 5654,
+      "words": 79020,
+      "readMinutes": 396
     },
     {
       "id": "co-creation",
